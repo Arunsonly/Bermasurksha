@@ -3,8 +3,8 @@ let adminLeadFilter="pending",adminAgentFilter="",adminTrackFilter="due",adminSe
 const adminMenuItems=[["profile","Profile","user"],["users","User Management","user"],["search","Lead Search","file"],["reports","Reports","chart"],["database","Database & Usage","folder"],["storage","Storage Location","folder"]];
 function adminHeading(title,subtitle,icon){return '<div class="inner-heading"><div><h1>'+e(title)+'</h1><p>'+e(subtitle)+'</p></div><span class="feature-icon">'+uiIcon(icon)+'</span></div>'}
 function adminMenu(){return '<div class="drawer agent-drawer admin-drawer"><div class="menu-top"><button class="ghost" onclick="adminBack()">← Back</button><small>ADMIN MENU</small></div>'+adminMenuItems.map(([p,t,i])=>'<button class="menu-item" onclick="go(\''+p+'\')">'+uiIcon(i)+'<span>'+e(t)+'</span>'+uiIcon("chevron")+'</button>').join("")+'<button class="menu-item menu-signout" onclick="signOut()">'+uiIcon("logout")+'<span>Sign out</span>'+uiIcon("chevron")+'</button></div>'}
-function adminBack(){if(role!=="admin")return;if(menu){menu=false;page="home"}else{page="home";menu=true}render();window.scrollTo(0,0)}
-function adminMenuToggle(){if(menu)adminBack();else{menu=true;render()}}
+function adminBack(){navBack()}
+function adminMenuToggle(){navMenuToggle()}
 function adminBackBar(){return role==="admin"&&adminMenuItems.some(([p])=>p===page)?'<div class="page-back"><button class="ghost" onclick="adminBack()">← Back to Menu</button></div>':''}
 function adminLeads(){return leads.filter(l=>!l.deleted)}
 function agentOptions(selected="",activeOnly=false,all=true){return (all?'<option value="">All agents</option>':'<option value="">Select an agent</option>')+[SELF_AGENT,...people].filter(p=>(!p.deleted||!activeOnly)&&(!activeOnly||p.active)).map(p=>'<option value="'+e(p.id)+'" '+(selected===p.id?"selected":"")+'>'+e(p.name)+' · '+e(p.code)+'</option>').join("")}
