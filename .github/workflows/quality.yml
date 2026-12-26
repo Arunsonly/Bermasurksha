@@ -74,7 +74,7 @@ jobs:
           retention-days: 14
   browser:
     name: Desktop and mobile Chromium UI, workflows and offline
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
