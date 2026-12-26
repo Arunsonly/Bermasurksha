@@ -149,7 +149,8 @@ function masterDeleteCheck(data,kind,key){const rows=masterGroupRows(data,kind,k
 
 
 /* Lost client lifecycle: anniversary scheduling never changes actual issued expiry. */
-function lostIsClient(l,today=date(0)){return !!l&&!l.deleted&&l.approved&&issuedHistoryExists(l)&&validReportDate(l.expiry||"")&&l.expiry<today&&l.lostArchivedExpiry!==l.expiry}
+function lostCurrentOwnerIssued(l){if(!l)return false;const history=l.history||[];let lastChange=-1;for(let i=0;i<history.length;i++)if(history[i].status==="Owner changed")lastChange=i;return !!(l.ourPolicy||(lastChange<0&&l.policyIssued)||history.slice(lastChange+1).some(h=>issuedEvent(h)))}
+function lostIsClient(l,today=date(0)){return !!l&&!l.deleted&&l.approved&&lostCurrentOwnerIssued(l)&&validReportDate(l.expiry||"")&&l.expiry<today&&l.lostArchivedExpiry!==l.expiry}
 function lostAnniversary(expiry,year){const parts=expiry.split("-").map(Number),m=parts[1],d=Math.min(parts[2],new Date(Date.UTC(year,m,0)).getUTCDate());return String(year).padStart(4,"0")+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
 function lostExpectedDate(expiry,today=date(0)){if(!validReportDate(expiry||"")||!validReportDate(today||""))return "";let year=Math.max(Number(expiry.slice(0,4))+1,Number(today.slice(0,4)));let next=lostAnniversary(expiry,year);if(next<today)next=lostAnniversary(expiry,year+1);return next}
 function lostClientRows(data,today=date(0)){return data.leads.filter(l=>lostIsClient(l,today)).map(l=>{const expected=lostExpectedDate(l.expiry,today);return {lead:l,expected,status:l.lostCycle===expected?l.lostStatus||"Not started":"Not started"}}).sort((a,b)=>a.expected.localeCompare(b.expected)||String(a.lead.id).localeCompare(String(b.lead.id)))}
