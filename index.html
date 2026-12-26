@@ -196,4 +196,18 @@ input:not([type=radio]):not([type=checkbox]),select{border-radius:999px;border:1
 .admin-accordion-drawer .menu-signout{flex:none;margin:0;padding:11px 8px;color:#a53636}
 .admin-accordion-drawer .menu-signout .ui-icon:first-child{color:#a53636}
 .admin-accordion-drawer button:focus-visible{outline:2px solid #987126;outline-offset:-3px}
+
+/* Admin menu: natural-height sections inside a single scrollable drawer. */
+.admin-accordion-drawer{display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;max-height:calc(100dvh - 145px - env(safe-area-inset-bottom,0px));gap:8px}
+.admin-accordion-drawer>*{flex-shrink:0}
+.admin-accordion-drawer .admin-menu-scroll{display:flex;flex-direction:column;flex:0 0 auto;overflow:visible;min-height:auto;gap:8px}
+.admin-accordion-drawer .admin-menu-group{flex:0 0 auto;min-height:max-content;overflow:hidden;border-color:#ded7c9}
+.admin-accordion-drawer button.admin-menu-trigger,.admin-accordion-drawer button.admin-menu-trigger[aria-expanded="true"]{background:#17191e;color:#fff;border-radius:0!important;padding:10px;min-height:54px}
+.admin-accordion-drawer .admin-menu-trigger .admin-menu-copy strong{color:#fff;font-size:12px;font-weight:750;letter-spacing:.35px;text-transform:uppercase}
+.admin-accordion-drawer .admin-menu-trigger .admin-menu-copy small{color:#f3d48b;font-size:10px}
+.admin-accordion-drawer .admin-menu-trigger .admin-menu-icon{background:#ffffff0d;color:#f3d48b}
+.admin-accordion-drawer .admin-menu-trigger .admin-menu-chevron .ui-icon{color:#f3d48b}
+.admin-accordion-drawer .admin-menu-panel{background:#fff;padding:4px 6px 5px}
+.admin-accordion-drawer .admin-menu-panel .menu-item{font-size:13px;font-weight:550;min-height:44px;padding:10px 8px}
+.admin-accordion-drawer .menu-signout{flex:0 0 auto}
 </style></head><body><div id="app"></div><div id="dialog"></div><script src="/pwa.js" defer></script><script src="/local-data.js" defer></script><script src="/admin.js" defer></script><script src="/report-pdf.js" defer></script><script src="/commission.js" defer></script><script src="/grouped-pdf.js" defer></script><script src="/admin-overview.js" defer></script><script src="/payroll.js" defer></script><script src="/app.js" defer></script></body></html>
