@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 1,
+  "project": "Bima Suraksha",
+  "coverageTarget": 100,
+  "entries": [
+    {
+      "id": "B01",
+      "name": "Navigation",
+      "checks": [
+        "core",
+        "browser"
+      ]
+    },
+    {
+      "id": "B02",
+      "name": "Lead-to-renewal flow",
+      "checks": [
+        "core",
+        "browser"
+      ]
+    },
+    {
+      "id": "B03",
+      "name": "Runtime code errors",
+      "checks": [
+        "core",
+        "browser"
+      ]
+    },
+    {
+      "id": "B04",
+      "name": "Mobile and desktop UI/UX",
+      "checks": [
+        "browser"
+      ]
+    },
+    {
+      "id": "B05",
+      "name": "Required inputs and duplicate validation",
+      "checks": [
+        "core",
+        "browser"
+      ]
+    },
+    {
+      "id": "B06",
+      "name": "Database save/update/delete/linking",
+      "checks": [
+        "core"
+      ],
+      "deferred": "Real PostgreSQL transactions and constraints"
+    },
+    {
+      "id": "B07",
+      "name": "User/Admin permission rules",
+      "checks": [
+        "core"
+      ],
+      "deferred": "Server authentication and RLS; demo role is not a security boundary"
+    },
+    {
+      "id": "B08",
+      "name": "Premium, commission and salary calculation",
+      "checks": [
+        "core"
+      ]
+    },
+    {
+      "id": "B09",
+      "name": "Reports and actual PDF generation",
+      "checks": [
+        "core",
+        "browser"
+      ]
+    },
+    {
+      "id": "B10",
+      "name": "Data migration",
+      "checks": [
+        "core",
+        "browser"
+      ],
+      "deferred": "Migration on isolated Supabase staging database"
+    },
+    {
+      "id": "B11",
+      "name": "Performance and payload measurement",
+      "checks": [
+        "core",
+        "browser"
+      ],
+      "deferred": "Server latency, bandwidth, real database/index size"
+    },
+    {
+      "id": "B12",
+      "name": "Offline/PWA",
+      "checks": [
+        "browser"
+      ],
+      "deferred": "Cloud sync and reconnect conflict resolution"
+    },
+    {
+      "id": "A01",
+      "name": "Syntax check",
+      "checks": [
+        "syntax"
+      ]
+    },
+    {
+      "id": "A02",
+      "name": "Static analysis / undefined variables / CheckJS",
+      "checks": [
+        "static"
+      ],
+      "scope": "ESLint errors gate; CheckJS diagnostic report advisory"
+    },
+    {
+      "id": "A03",
+      "name": "Line coverage",
+      "checks": [
+        "coverage:lines"
+      ]
+    },
+    {
+      "id": "A04",
+      "name": "Branch coverage",
+      "checks": [
+        "coverage:branches"
+      ]
+    },
+    {
+      "id": "A05",
+      "name": "Function coverage",
+      "checks": [
+        "coverage:functions"
+      ]
+    },
+    {
+      "id": "A06",
+      "name": "Statement coverage",
+      "checks": [
+        "coverage:statements"
+      ]
+    },
+    {
+      "id": "A07",
+      "name": "Mutation testing",
+      "checks": [
+        "mutation"
+      ],
+      "scope": "5 targeted mutants, not whole-code mutation coverage"
+    },
+    {
+      "id": "A08",
+      "name": "Regression testing",
+      "checks": [
+        "core",
+        "browser"
+      ]
+    },
+    {
+      "id": "A09",
+      "name": "Module integration",
+      "checks": [
+        "core"
+      ],
+      "deferred": "Database API, Auth and RLS integration"
+    },
+    {
+      "id": "A10",
+      "name": "End-to-end workflow",
+      "checks": [
+        "browser"
+      ],
+      "deferred": "Real User/Admin authenticated end-to-end"
+    },
+    {
+      "id": "A11",
+      "name": "Fuzz / property inputs",
+      "checks": [
+        "core"
+      ]
+    },
+    {
+      "id": "A12",
+      "name": "Boundary conditions",
+      "checks": [
+        "core"
+      ]
+    },
+    {
+      "id": "A13",
+      "name": "Race condition / stale revision",
+      "checks": [
+        "core",
+        "browser"
+      ],
+      "deferred": "True concurrent server transactions"
+    },
+    {
+      "id": "A14",
+      "name": "Security / injection / access isolation",
+      "checks": [
+        "core",
+        "browser"
+      ],
+      "deferred": "Authenticated RLS, IDOR, cross-tenant/agent access, service-role exposure",
+      "scope": "Demo UI checks are not production security tests"
+    },
+    {
+      "id": "A15",
+      "name": "Repeated UI cleanup / heap sample",
+      "checks": [
+        "browser"
+      ],
+      "deferred": "Long-running production memory profiling",
+      "scope": "Repeated UI cleanup and heap sample, not proof of zero memory leaks"
+    },
+    {
+      "id": "A16",
+      "name": "Dead-code / unused-code diagnostics",
+      "checks": [
+        "dead-code"
+      ],
+      "scope": "Unused-code warnings need review; inline event handlers may appear unused"
+    },
+    {
+      "id": "A17",
+      "name": "Visual regression / layout",
+      "checks": [
+        "browser"
+      ],
+      "scope": "Geometry assertions and screenshots; approved pixel baseline not created yet"
+    },
+    {
+      "id": "A18",
+      "name": "Referential integrity",
+      "checks": [
+        "core"
+      ],
+      "deferred": "FK/unique constraints in PostgreSQL"
+    },
+    {
+      "id": "A19",
+      "name": "Failure recovery and atomicity",
+      "checks": [
+        "core",
+        "browser"
+      ],
+      "deferred": "Network failure during committed server writes and retries"
+    },
+    {
+      "id": "A20",
+      "name": "Stress / 50 synthetic agents",
+      "checks": [
+        "core"
+      ],
+      "deferred": "Actual k6 concurrent authenticated 5–200-user workload",
+      "scope": "1,000 synthetic leads, 3,000 activities; not simultaneous real users"
+    },
+    {
+      "id": "U01",
+      "name": "Two agents attempt same vehicle",
+      "checks": [
+        "core",
+        "browser"
+      ],
+      "deferred": "Simultaneous insert across authenticated devices, one canonical record"
+    },
+    {
+      "id": "U02",
+      "name": "Existing customer/vehicle from different agent",
+      "checks": [
+        "core",
+        "browser"
+      ],
+      "deferred": "Global unique reservation without data disclosure"
+    },
+    {
+      "id": "U03",
+      "name": "One customer with 20 vehicles",
+      "checks": [
+        "core"
+      ],
+      "deferred": "Verified shared customer identity and linking across agents"
+    },
+    {
+      "id": "U04",
+      "name": "Agent A cannot access Agent B records",
+      "checks": [
+        "core",
+        "browser"
+      ],
+      "deferred": "Direct REST/RPC, RLS and export isolation; demo cannot prove"
+    },
+    {
+      "id": "U05",
+      "name": "Submission visible in Admin notifications",
+      "checks": [
+        "core",
+        "browser"
+      ],
+      "deferred": "Cross-device realtime notification"
+    },
+    {
+      "id": "U06",
+      "name": "Approved lead cannot be deleted by User",
+      "checks": [
+        "core",
+        "browser"
+      ],
+      "deferred": "Direct server delete/update authorization"
+    },
+    {
+      "id": "U07",
+      "name": "Old draft revalidated",
+      "checks": [
+        "core"
+      ],
+      "deferred": "Server validates stale drafts in the same atomic write"
+    },
+    {
+      "id": "U08",
+      "name": "Offline save",
+      "checks": [
+        "browser"
+      ],
+      "deferred": "Reconnect sync, idempotency and conflict handling"
+    },
+    {
+      "id": "U09",
+      "name": "Two-device conflict",
+      "checks": [
+        "core",
+        "browser"
+      ],
+      "deferred": "Cross-device optimistic concurrency"
+    },
+    {
+      "id": "U10",
+      "name": "New vehicle owner retains old policies",
+      "checks": [
+        "core"
+      ],
+      "deferred": "Transactional ownership version and historical policy audit"
+    },
+    {
+      "id": "D01",
+      "name": "Approve leads from different agents",
+      "checks": [
+        "core",
+        "browser"
+      ],
+      "deferred": "Real authorization and attribution"
+    },
+    {
+      "id": "D02",
+      "name": "Approve/reject ownership change",
+      "checks": [
+        "core"
+      ],
+      "deferred": "Atomic approval/rejection and audit"
+    },
+    {
+      "id": "D03",
+      "name": "Edit Client Master",
+      "checks": [
+        "core",
+        "browser"
+      ],
+      "deferred": "Shared verified client changes and historical snapshot preservation"
+    },
+    {
+      "id": "D04",
+      "name": "Permanent Vehicle/Client Master deletion",
+      "checks": [
+        "core",
+        "browser"
+      ],
+      "deferred": "FK protection and atomic deletion in staging"
+    },
+    {
+      "id": "D05",
+      "name": "Commission per policy/agent",
+      "checks": [
+        "core"
+      ],
+      "deferred": "Server finance role and authorization"
+    },
+    {
+      "id": "D06",
+      "name": "Disable User account",
+      "checks": [
+        "core"
+      ],
+      "deferred": "Revoke sessions/tokens and preserve history"
+    },
+    {
+      "id": "D07",
+      "name": "Salary/incentive recipient and version",
+      "checks": [
+        "core"
+      ],
+      "deferred": "Server permissions, concurrent edits and receipt version"
+    },
+    {
+      "id": "D08",
+      "name": "Filtered multi-agent reports",
+      "checks": [
+        "core"
+      ],
+      "deferred": "Authorized server reports with all rows and pagination"
+    },
+    {
+      "id": "D09",
+      "name": "Stale approval after another update",
+      "checks": [
+        "core"
+      ],
+      "deferred": "Compare-and-set atomic approval on server"
+    }
+  ]
+}
