@@ -17,28 +17,29 @@ function fieldSubset(o,keys){const out={};for(const k of keys)if(hasField(o,k)&&
 function equalFields(a,b){return stablePreviewJSON(a)===stablePreviewJSON(b)}
 function policySlotKey(leadId,slot){return JSON.stringify([leadId,slot])}
 function issuedEvent(e){return e.status==="Renewed"&&["conversion","own"].includes(e.kind)}
-function encodeStatus(o){const idx=STORAGE_STATUSES.indexOf(o.status);if(idx>=0){o._statusCode=idx;delete o.status}return o}
-function decodeStatus(o){if(hasField(o,"_statusCode")){const c=o._statusCode;if(!Number.isInteger(c)||c<0||c>=STORAGE_STATUSES.length||hasField(o,"status"))throw Error("Invalid stored status");o.status=STORAGE_STATUSES[c];delete o._statusCode}return o}
+function encodeStatus(o){const idx=STORAGE_STATUSES.indexOf(o.status);if(idx>=0){o._s=idx;delete o.status}return o}
+function decodeStatus(o){if(hasField(o,"_s")||hasField(o,"_statusCode")){const c=hasField(o,"_s")?o._s:o._statusCode;if(!Number.isInteger(c)||c<0||c>=STORAGE_STATUSES.length||hasField(o,"status"))throw Error("Invalid stored status");o.status=STORAGE_STATUSES[c];delete o._s;delete o._statusCode}return o}
 function compactPreviewState(data,known={}){
  const out={leads:[],drafts:data.drafts,people:data.people,salaryRecords:data.salaryRecords,vehicleRequests:data.vehicleRequests||[],customers:[],vehicles:[],insuredNames:[],policies:[],leadEvents:[]};
  const cm=new Map((known.customers||[]).map(o=>[customerKey(o.owner,o),o])),vm=new Map((known.vehicles||[]).map(o=>[vehicleKey(o.owner,o),o])),im=new Map((known.insuredNames||[]).map(o=>[JSON.stringify([o.owner,o.name]),o])),pm=new Map((known.policies||[]).map(o=>[policySlotKey(o.leadId,o.slot),o.id]));
+ const nameCounts=new Map(),enc=new TextEncoder();for(const row of data.leads)for(const o of [row,...(row.history||[])])if(typeof o.insured==="string"&&o.insured.trim()){const key=JSON.stringify([row.owner,o.insured]);nameCounts.set(key,(nameCounts.get(key)||0)+1)}
  const usedC=new Set(),usedV=new Set(),usedI=new Set();let nextInsured=(known.insuredNames||[]).reduce((m,o)=>Math.max(m,o.id),0)+1,nextPolicy=(known.policies||[]).reduce((m,o)=>Math.max(m,o.id),0)+1;
  function refs(o,owner){const next={...o};
   if(CUSTOMER_FIELDS.some(k=>hasField(o,k)&&o[k]!==undefined)){const key=customerKey(owner,o);let m=cm.get(key);if(!m){m={id:id(),owner};for(const k of CUSTOMER_FIELDS)if(hasField(o,k)&&o[k]!==undefined)m[k]=o[k];cm.set(key,m)}next._customerId=m.id;if(!usedC.has(m.id)){out.customers.push(m);usedC.add(m.id)}for(const k of CUSTOMER_FIELDS)delete next[k]}
   if(hasField(o,"vehicle")&&normalizeVehicle(o.vehicle)){const key=vehicleKey(owner,o);let m=vm.get(key);if(!m){m={id:id(),vehicle:key};vm.set(key,m)}next._vehicleId=m.id;if(!usedV.has(m.id)){out.vehicles.push({id:m.id,vehicle:key});usedV.add(m.id)}delete next.vehicle}
-  if(typeof o.insured==="string"&&o.insured.trim()){const key=JSON.stringify([owner,o.insured]);let m=im.get(key);if(!m){m={id:nextInsured++,owner,name:o.insured};im.set(key,m)}next._insuredId=m.id;if(!usedI.has(m.id)){out.insuredNames.push(m);usedI.add(m.id)}delete next.insured}
+  if(typeof o.insured==="string"&&o.insured.trim()){const key=JSON.stringify([owner,o.insured]);let m=im.get(key);const candidate=m||{id:nextInsured,owner,name:o.insured},n=nameCounts.get(key)||0,inline=enc.encode(JSON.stringify({insured:o.insured})).length,linked=enc.encode(JSON.stringify({_insuredId:candidate.id})).length,master=enc.encode(JSON.stringify(candidate)).length;if(n>1&&n*(inline-linked)>master){if(!m){m=candidate;nextInsured++;im.set(key,m)}next._insuredId=m.id;if(!usedI.has(m.id)){out.insuredNames.push(m);usedI.add(m.id)}delete next.insured}}
   return encodeStatus(next)
  }
  function putPolicy(leadId,slot,payload){const key=policySlotKey(leadId,slot);let pid=pm.get(key);if(pid===undefined){pid=nextPolicy++;pm.set(key,pid)}const r={id:pid,leadId,slot,...payload};out.policies.push(r);return r}
  function policyDetails(r){return r.event?fieldSubset(r.event,POLICY_FIELDS):r.details}
  for(const row of data.leads){
-  const {history,...base}=row,available=[],issued=[];
+  const {history,...base}=row,available=[];
   let latestIssued=null;
   for(const [seq,ev] of (history||[]).entries()){
    const event=refs(ev,row.owner),prev={};let mask=0;
    for(let i=0;i<PREVIOUS_FIELDS.length;i++)if(hasField(ev,PREVIOUS_FIELDS[i])&&ev[PREVIOUS_FIELDS[i]]!==undefined){prev[POLICY_FIELDS[i]]=ev[PREVIOUS_FIELDS[i]];mask|=1<<i}
    // Only use a pointer when all recorded historical values are exactly known.
-   // Retain empty-only previous fields inline, avoiding unnecessary rows.
+   // Keep unmatched prior external details inline, avoiding extra snapshot rows.
    if(mask&&Object.values(prev).some(v=>v!==""&&v!==null)){
     let prior=null;
     // Most renewals refer to the immediately preceding policy. Try that
@@ -46,19 +47,17 @@ function compactPreviewState(data,known={}){
     const exact=r=>Object.keys(prev).every(k=>hasField(policyDetails(r),k)&&equalFields(policyDetails(r)[k],prev[k]));
     if(available.length&&exact(available[available.length-1]))prior=available[available.length-1];
     if(!prior)prior=available.slice().reverse().find(exact);
-    if(!prior){prior=putPolicy(row.id,"previous:"+seq,{details:prev});available.push(prior)}
-    event._previousPolicyId=prior.id;event._previousMask=mask;for(const k of PREVIOUS_FIELDS)delete event[k]
+    if(prior){event._pp=prior.id;event._pm=mask;for(const k of PREVIOUS_FIELDS)delete event[k]}
    }
-   if(issuedEvent(ev)){const p=putPolicy(row.id,seq,{event});available.push(p);issued.push(p);latestIssued=p}
+   if(issuedEvent(ev)){const p=putPolicy(row.id,seq,{event});available.push(p);latestIssued=p}
    else {out.leadEvents.push({id:JSON.stringify([row.id,seq]),leadId:row.id,seq,event});if(ev.status==="Owner changed")latestIssued=null}
   }
   const next=refs(base,row.owner),current=fieldSubset(base,POLICY_FIELDS);
   if(Object.keys(current).length){
    // A current external quote/previous insurer policy is NOT a new issuance.
-   // Reuse the issued row only if the complete field set matches.
+   // Reuse the issued row only if the complete field set matches; otherwise keep the unissued source details inline.
    let p=row.ourPolicy&&latestIssued&&equalFields(policyDetails(latestIssued),current)?latestIssued:null;
-   if(!p)p=putPolicy(row.id,"current",{details:current});
-   next._currentPolicyId=p.id;for(const k of POLICY_FIELDS)delete next[k]
+   if(p){next._cp=p.id;for(const k of POLICY_FIELDS)delete next[k]}
   }
   out.leads.push(next)
  }
@@ -68,7 +67,7 @@ function expandPreviewState(raw){
  const customers=new Map(raw.customers.map(x=>[x.id,x])),vehicles=new Map(raw.vehicles.map(x=>[x.id,x])),insured=new Map(raw.insuredNames.map(x=>[x.id,x])),policies=new Map(raw.policies.map(x=>[x.id,x])),events=new Map(),leadIds=new Set(raw.leads.map(x=>x.id)),usedPolicies=new Set();
  if(customers.size!==raw.customers.length||vehicles.size!==raw.vehicles.length||insured.size!==raw.insuredNames.length||policies.size!==raw.policies.length||leadIds.size!==raw.leads.length)throw Error("Duplicate storage IDs");
  function policyDetails(pid,leadId){const p=policies.get(pid);if(!p||p.leadId!==leadId)throw Error("Missing or mismatched policy reference");usedPolicies.add(pid);return p.event?fieldSubset(p.event,POLICY_FIELDS):p.details}
- function expand(o,owner,leadId){const {_customerId,_vehicleId,_insuredId,_currentPolicyId,_previousPolicyId,_previousMask,...r}=o;
+ function expand(o,owner,leadId){const {_customerId,_vehicleId,_insuredId,_currentPolicyId:legacyCurrent,_previousPolicyId:legacyPrevious,_previousMask:legacyMask,_cp,_pp,_pm,...r}=o;const _currentPolicyId=_cp??legacyCurrent,_previousPolicyId=_pp??legacyPrevious,_previousMask=_pm??legacyMask;
   if(_customerId!==undefined){const m=customers.get(_customerId);if(!m||m.owner!==owner)throw Error("Missing or mismatched customer master");Object.assign(r,fieldSubset(m,CUSTOMER_FIELDS))}
   if(_vehicleId!==undefined){const m=vehicles.get(_vehicleId);if(!m)throw Error("Missing vehicle master");r.vehicle=m.vehicle}
   if(_insuredId!==undefined){const m=insured.get(_insuredId);if(!m||m.owner!==owner)throw Error("Missing or mismatched insured label");r.insured=m.name}
